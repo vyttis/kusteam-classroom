@@ -90,7 +90,7 @@ test("Music Lab: five isolated teams, manual SUNO handoff, V2 and reflection", a
     const rows = await snapshot.json()
     expect(rows.teams).toHaveLength(5)
     expect(rows.submissions).toHaveLength(5)
-    for (const participant of participants) {
+    for (const [index, participant] of participants.entries()) {
       const card = teacher.getByTestId(`music-submission-${participant.submissionId}`)
       await expect(card).toBeVisible()
       await card.getByRole("button", { name: /Lyrics/ }).click()
@@ -99,13 +99,33 @@ test("Music Lab: five isolated teams, manual SUNO handoff, V2 and reflection", a
       await expect.poll(() => teacher.evaluate(() => navigator.clipboard.readText())).toBe(participant.draft.style_prompt)
       await card.getByRole("button", { name: /Title/ }).click()
       await expect.poll(() => teacher.evaluate(() => navigator.clipboard.readText())).toBe(participant.draft.title)
-      const generating = await teacher.request.patch(`/api/music-lab/submissions/${participant.submissionId}`, { data: { status: "generating", suno_url: null } })
-      expect(generating.status(), await generating.text()).toBe(200)
       const resultUrl = `https://suno.com/song/${participant.submissionId}`
-      const ready = await teacher.request.patch(`/api/music-lab/submissions/${participant.submissionId}`, { data: { status: "ready", suno_url: resultUrl } })
-      expect(ready.status(), await ready.text()).toBe(200)
+      if (index === 0) {
+        // Exercise the facilitator's actual controls, including the result
+        // form. Remaining teams use the same API to keep the run short.
+        const generatingResponse = teacher.waitForResponse((res) => res.url().endsWith(`/api/music-lab/submissions/${participant.submissionId}`) && res.request().method() === "PATCH")
+        await card.getByRole("button", { name: "Pažymėti: generuojama", exact: true }).click()
+        expect((await generatingResponse).status()).toBe(200)
+        await card.getByLabel("SUNO kūrinio nuoroda").fill(resultUrl)
+        const readyResponse = teacher.waitForResponse((res) => res.url().endsWith(`/api/music-lab/submissions/${participant.submissionId}`) && res.request().method() === "PATCH")
+        await card.getByRole("button", { name: "Išsaugoti ir paruošti perklausai", exact: true }).click()
+        expect((await readyResponse).status()).toBe(200)
+      } else {
+        const generating = await teacher.request.patch(`/api/music-lab/submissions/${participant.submissionId}`, { data: { status: "generating", suno_url: null } })
+        expect(generating.status(), await generating.text()).toBe(200)
+        const ready = await teacher.request.patch(`/api/music-lab/submissions/${participant.submissionId}`, { data: { status: "ready", suno_url: resultUrl } })
+        expect(ready.status(), await ready.text()).toBe(200)
+      }
       await expect(participant.page.locator(`a[href="${resultUrl}"]`)).toBeVisible()
     }
+
+    await teacher.getByRole("button", { name: "Didysis ekranas", exact: true }).click()
+    const presentation = teacher.getByRole("dialog")
+    await expect(presentation).toBeVisible()
+    await expect(presentation.getByText(session.code, { exact: true })).toBeVisible()
+    await expect(presentation.getByRole("heading", { name: "Giesmė 5", exact: true })).toBeVisible()
+    await presentation.getByRole("button", { name: "Grįžti į valdymą", exact: true }).click()
+    await expect(presentation).not.toBeVisible()
 
     // A team's capability cannot open another session, and a second real
     // facilitator cannot read or modify the first facilitator's dashboard.
