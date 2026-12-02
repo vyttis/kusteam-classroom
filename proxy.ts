@@ -151,7 +151,7 @@ function staffMessageUrl(base: URL, reason: string): URL | string {
 // (play, teams, submissions, reflections, health, schools, access
 // requests) do not: a signed-in teacher may also play in someone's class.
 const FACILITATOR_API =
-  /^\/api\/(account|admin|ai|challenges|di|games|import|lesson-plans|lessons|library|upload|onboarding)(\/|$)/
+  /^\/api\/(account|admin|ai|challenges|di|games|import|lesson-plans|lessons|library|upload|onboarding|music-lab\/(?:sessions|submissions))(\/|$)/
 
 // An approved facilitator finishes onboarding (profile, privacy notice,
 // password) before any other facilitator API answers: the pages already send
@@ -280,6 +280,7 @@ export async function proxy(request: NextRequest) {
   // forward it to /auth/callback so the code exchange still happens
   if (
     url.searchParams.has("code") &&
+    !url.pathname.startsWith("/api/music-lab/") &&
     url.pathname !== "/auth/callback" &&
     !user
   ) {
@@ -348,6 +349,7 @@ export async function proxy(request: NextRequest) {
     url.pathname.startsWith("/lesson-plans") ||
     url.pathname.startsWith("/gidas") ||
     url.pathname.startsWith("/paruostos-veiklos") ||
+    url.pathname.startsWith("/music-lab") ||
     url.pathname === "/slaptazodis"
 
   // Always let /auth/callback and /auth/confirm through (see above)

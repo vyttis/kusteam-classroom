@@ -333,3 +333,33 @@ describe("proxy: /auth/team/*", () => {
     expect(createServerClient).not.toHaveBeenCalled()
   })
 })
+
+describe("proxy: Music Lab access boundaries", () => {
+  it("keeps Music Lab participants independent of facilitator approval and TEAM access", async () => {
+    signIn({ role: "staff", accessOk: false })
+    for (const path of ["/musiclab", "/musiclab/ABCDEFGH", "/api/music-lab/join", "/api/music-lab/state?code=ABCDEFGH", "/api/music-lab/submit", "/api/music-lab/reflection"]) {
+      expect(passes(await proxy(request(path))), path).toBe(true)
+    }
+    expect(counters.accessChecks).toBe(0)
+    expect(counters.signOuts).toEqual([])
+  })
+
+  it("does not mistake an unsigned team's activity code for an OAuth code", async () => {
+    expect(passes(await proxy(request("/api/music-lab/state?code=ABCDEFGH")))).toBe(true)
+    expect(counters.adminCalls).toBe(0)
+  })
+
+  it("protects every Music Lab facilitator page and API with the TEAM gate", async () => {
+    for (const path of ["/music-lab", "/music-lab/session-id", "/api/music-lab/sessions", "/api/music-lab/sessions/session-id", "/api/music-lab/submissions/submission-id"]) {
+      signIn({ role: "staff", accessOk: false, endReason: "grant_revoked" })
+      const res = await proxy(request(path))
+      expect(passes(res), path).toBe(false)
+      expect(res.status, path).toBe(path.startsWith("/api/") ? 401 : 303)
+    }
+  })
+
+  it("sends an unsigned facilitator to the existing sign-in page", async () => {
+    const res = await proxy(request("/music-lab"))
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/vedejui")
+  })
+})

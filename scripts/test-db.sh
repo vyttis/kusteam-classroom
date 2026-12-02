@@ -78,6 +78,8 @@ else
 fi
 psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/tests/security.sql" >/dev/null
 echo "security checks passed"
+psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/tests/music-lab.sql" >/dev/null
+echo "Music Lab five-team flow and isolation passed"
 
 # CLS-011 proposal (docs/migration-history.md) is not a migration yet: apply
 # it on the migrated schema, run its test, roll it back and check that the

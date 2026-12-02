@@ -1568,6 +1568,21 @@ Vykdė Vytis per SQL Editor iškart po `20261123120000`, tikrino Claude Code.
 - **Neatlikta:** `teams_with_gap` po taikymo dar kartą neskaičiuotas (prieš
   taikymą 0).
 
+## 20261202085515: Music Lab (parengta, produkcijoje nepritaikyta)
+
+2026-12-02 Vyčio užsakytai kalėdinių giesmių veiklai parengta atskira
+`music_sessions`, `music_teams`, `music_submissions` schema esamame CLASSROOM
+projekte. Esamų veiklų lentelės nekeičiamos. Migracija sukurta per CLI,
+RLS ir savininko teisės pagal esamą `is_active_account()` praktiką, trys
+`SECURITY INVOKER` RPC tik service role, dalyvių žetonų maišos, atominė
+penkių komandų riba, nekintami V1/V2 ir grąžinimas.
+
+**Produkcijoje nepritaikyta.** Reikia atskiro Vyčio patvirtinimo ir įprastos
+atsarginės kopijos / nevykstančių veiklų patikros. Taikymo, tikrinimo,
+saugojimo ir grąžinimo procedūra: `docs/music-lab-database.md`. Abu
+repo schemos atspaudai atnaujinti iš tuščios vietinės Postgres 17, ne iš
+produkcijos. Šis PR nėra leidimas pakeisti produkcijos schemą.
+
 ## Konvencija toliau
 
 Naujas migracijas kurti tik per CLI, kad versijos būtų unikalios ir
