@@ -134,11 +134,11 @@ export function MusicLabStudent({ code }: { code: string }) {
     if (busy || !token || !state) return
     setError(null)
     const parsed = musicDraftSchema.safeParse(draft)
-    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? t("Patikrinkite laukus.", "Check the fields.")); return }
+    if (!parsed.success) { setError(t(parsed.error.issues[0]?.message ?? "Patikrinkite laukus.", "Check the required fields and text lengths.")); return }
     if (!draft.lyrics.replace(/\[[^\]]+\]/g, "").trim()) { setError(t("Parašykite savo giesmės žodžius.", "Write your own carol lyrics.")); return }
     if (version === 2 && base) {
       const problem = validateExperiment(base, parsed.data, parameter)
-      if (problem) { setError(problem); return }
+      if (problem) { setError(t(problem, "Change only the selected parameter and keep the other fields unchanged.")); return }
       if (!hypothesis.trim()) { setError(t("Užrašykite, kokio pokyčio tikitės ir kodėl.", "Write what change you expect and why.")); return }
     }
     setBusy(true)

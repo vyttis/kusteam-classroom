@@ -79,12 +79,36 @@ export function CopyButton({ value, label, t }: { value: string; label: string; 
   </div>
 }
 
+const englishErrors: Record<string, string> = {
+  origin: "Requests from another website are not allowed.",
+  body_too_large: "The submission is too large. Shorten it and try again.",
+  validation: "Check the required fields, activity code and text lengths.",
+  setup_required: "Music Lab is not ready yet. Ask the facilitator to finish the setup.",
+  music_session_missing: "Activity not found. Check the code shown by the facilitator.",
+  music_session_closed: "The facilitator closed this session. New submissions are no longer accepted.",
+  music_session_full: "All five teams have joined. Please ask the facilitator for help.",
+  music_name_taken: "This team name is already in use. Choose another name.",
+  music_team_unauthorized: "Team access does not match this activity. Return using the browser you joined with.",
+  music_already_submitted: "This version has already been submitted. Refresh the page to see it.",
+  music_v1_not_ready: "Wait for the first version's song before creating V2.",
+  music_invalid_experiment: "Change only the selected parameter in V2 and keep the other fields unchanged.",
+  forbidden: "An active facilitator account and completed registration are required.",
+  unauthorized: "Sign in using your facilitator account.",
+  not_found: "This activity or song was not found, or you do not have access.",
+  rate_limit: "Too many requests. Wait a minute and try again.",
+  retry: "The service is temporarily unavailable. Please try again.",
+}
+
 export async function labRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { ...init, cache: "no-store", headers: { "Content-Type": "application/json", ...init?.headers } })
-  let result: T & { error?: string }
+  let result: T & { error?: string; code?: string }
   try { result = await response.json() }
   catch { throw new Error("Serveris neatsakė. Bandykite dar kartą. / Server unavailable. Please try again.") }
-  if (!response.ok) throw new Error(result.error ?? "Nepavyko. Bandykite dar kartą. / Please try again.")
+  if (!response.ok) {
+    let english = false
+    try { english = localStorage.getItem("music-lab:locale") === "en" } catch { /* Default Lithuanian remains available. */ }
+    throw new Error(english ? englishErrors[result.code ?? ""] ?? "Could not complete the request. Please try again." : result.error ?? "Nepavyko. Bandykite dar kartą.")
+  }
   return result
 }
 
