@@ -552,12 +552,7 @@ BEGIN
                           'team_sso_codes', 'team_sso_sessions', 'team_sessions')
     AND NOT EXISTS (
       SELECT 1 FROM pg_policy p
-      WHERE p.polrelid = c.oid AND (p.polname = 'TEAM staff only through an active TEAM sign-in'
-        OR (c.relname IN ('music_sessions', 'music_teams', 'music_submissions')
-          AND p.polname = 'Music Lab active facilitator' AND p.polcmd = '*'
-          AND p.polroles = ARRAY['authenticated'::regrole::oid]
-          AND pg_get_expr(p.polqual, p.polrelid) LIKE '%is_active_account()%'
-          AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%is_active_account()%'))
+      WHERE p.polrelid = c.oid AND p.polname = 'TEAM staff only through an active TEAM sign-in'
         AND NOT p.polpermissive
     );
   IF missing IS NOT NULL THEN

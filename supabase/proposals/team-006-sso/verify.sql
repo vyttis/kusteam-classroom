@@ -53,12 +53,7 @@ BEGIN
   WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p') AND c.relrowsecurity
     AND c.relname <> 'profiles' AND c.relname NOT LIKE 'team\_%'
     AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid
-                    AND (p.polname = 'TEAM staff only through an active TEAM sign-in'
-                      OR (c.relname IN ('music_sessions', 'music_teams', 'music_submissions')
-                        AND p.polname = 'Music Lab active facilitator' AND NOT p.polpermissive
-                        AND p.polcmd = '*' AND p.polroles = ARRAY['authenticated'::regrole::oid]
-                        AND pg_get_expr(p.polqual, p.polrelid) LIKE '%is_active_account()%'
-                        AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%is_active_account()%')));
+                    AND p.polname = 'TEAM staff only through an active TEAM sign-in');
   chk_storage := to_regclass('storage.objects') IS NULL OR EXISTS (
     SELECT 1 FROM pg_policy p WHERE p.polrelid = to_regclass('storage.objects')
       AND p.polname = 'TEAM staff only through an active TEAM sign-in');
