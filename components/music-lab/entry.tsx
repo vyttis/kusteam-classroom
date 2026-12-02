@@ -51,7 +51,7 @@ export function MusicLabEntry({ initialCode = "" }: { initialCode?: string }) {
 
   return <div lang={locale} className="min-h-screen bg-muted/50">
     <PublicLabHeader locale={locale} onChange={chooseLocale} />
-    <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+    <main className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
       <section>
         <LabEyebrow />
         <h1 className="max-w-xl text-4xl leading-tight text-steam-dark sm:text-5xl">{t("Kalėdinių giesmių kūryba", "Christmas carol creation")}</h1>
