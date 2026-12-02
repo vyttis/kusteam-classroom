@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { createClient } from "@/lib/supabase/client"
 import { usePathname, useRouter } from "next/navigation"
-import { LogOut, Gamepad2, GraduationCap, BookOpen, Shield, Menu, Compass, KeyRound, ChevronDown, UserRound, Music2 } from "lucide-react"
+import { LogOut, Gamepad2, GraduationCap, BookOpen, Shield, Menu, Compass, KeyRound, ChevronDown, UserRound } from "lucide-react"
 import Link from "next/link"
 import { UserRole } from "@/types/game"
 import Image from "next/image"
@@ -74,7 +74,6 @@ export function TeacherNav({
   const links = [
     { href: "/lesson-plans", label: "Pamokų planai", icon: GraduationCap },
     { href: "/dashboard", label: "Mano veiklos", icon: Gamepad2 },
-    { href: "/music-lab", label: "Music Lab", icon: Music2 },
     { href: "/library", label: "Biblioteka", icon: BookOpen },
     { href: "/gidas", label: "Gidas", icon: Compass },
     ...(canViewAdminDashboard(role)
