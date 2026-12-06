@@ -20,6 +20,7 @@ export function AdminNav({ superAdmin, pendingTemplates }: AdminNavProps) {
       ? [
           { href: "/admin/prasymai", label: "Prašymai" },
           { href: "/admin/di", label: "DI" },
+          { href: "https://komanda.kusteam.app/analitika?product=classroom", label: "Bendra analitika" },
         ]
       : []),
   ] as { href: string; label: string; exact?: boolean; count?: number }[]
