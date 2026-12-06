@@ -79,6 +79,16 @@ fi
 psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/tests/security.sql" >/dev/null
 echo "security checks passed"
 
+# The canonical shared analytics migration and reviewed proposal must stay exact.
+# Synthetic permission, deduplication, period, rate-limit, export and retention
+# checks roll back their fixtures and do not alter the other TEAM test datasets.
+ANALYTICS="$ROOT/supabase/proposals/team-first-party-analytics"
+ANALYTICS_VERSION="20261206150000_team_first_party_analytics.sql"
+cmp "$ROOT/supabase/migrations/$ANALYTICS_VERSION" "$ANALYTICS/up.sql"
+cmp "$ROOT/supabase/rollback/$ANALYTICS_VERSION" "$ANALYTICS/down.sql"
+psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ANALYTICS/test.sql" >/dev/null
+echo "first-party analytics checks passed"
+
 # CLS-011 proposal (docs/migration-history.md) is not a migration yet: apply
 # it on the migrated schema, run its test, roll it back and check that the
 # previous definition of handle_new_user() is back.
@@ -105,6 +115,11 @@ fi
 # production rollback check, without applying or rolling back anything.
 TEAM_DIR="$ROOT/supabase/team-001"
 TEAM_ROLLBACK="$ROOT/supabase/rollback/20261109111400_team_staff_access.sql"
+# TEAM-001's production rollback guard requires no later TEAM relations. Remove
+# its analytics dependent first, as a real rollback must, then test the unchanged
+# guard. Restoring analytics must restore this entire schema fingerprint.
+ANALYTICS_BEFORE="$(psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -A -t -F'|' -f "$ROOT/supabase/tests/schema-fingerprint.sql")"
+psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/rollback/$ANALYTICS_VERSION" >/dev/null
 psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$TEAM_DIR/test.sql" >/dev/null
 # first-superadmin.sql: used accounts are refused with nothing changed, a
 # new account becomes the TEAM-only superadmin (first-superadmin.test.sql).
@@ -147,6 +162,11 @@ if [[ "$(psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -A -t -c "select count(*) from p
   exit 1
 fi
 psql "$DATABASE_URL" "${PSQL_OPTS[@]}" >/dev/null -c "DELETE FROM auth.users WHERE id = '00000000-0000-4000-8000-0000000000c1'"
+psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/migrations/$ANALYTICS_VERSION" >/dev/null
+if [[ "$(psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -A -t -F'|' -f "$ROOT/supabase/tests/schema-fingerprint.sql")" != "$ANALYTICS_BEFORE" ]]; then
+  echo "analytics rollback/re-apply around TEAM-001 did not restore the schema" >&2
+  exit 1
+fi
 echo "TEAM-001: test, first superadmin and rollback check passed"
 
 # TEAM-006 proposal (docs/migration-history.md): KU STEAM TEAM sign-in for
@@ -225,4 +245,6 @@ if [[ "${TEST_ROLLBACK:-1}" == "1" ]]; then
     psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ROOT/supabase/migrations/$(basename "${ROLLBACKS[$i]}")" >/dev/null
   done
   echo "rollback and re-apply passed"
+  psql "$DATABASE_URL" "${PSQL_OPTS[@]}" -f "$ANALYTICS/test.sql" >/dev/null
+  echo "first-party analytics checks passed after re-apply"
 fi

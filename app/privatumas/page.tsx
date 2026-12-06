@@ -3,6 +3,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { SteamLogo } from "@/components/steam-logo"
 import { PRIVACY_NOTICE_STATUS, PRIVACY_NOTICE_UPDATED } from "@/lib/privacy"
+import { analyticsConfig } from "@/lib/analytics/config"
 
 export const metadata: Metadata = {
   title: "Privatumo pranešimas",
@@ -81,6 +82,24 @@ export default function PrivacyPage() {
             riboti ir į platformos duomenų bazę jo neįrašome. Paslaugų teikėjai jį gali matyti savo žurnaluose.
           </p>
         </Section>
+
+        {analyticsConfig().trafficEnabled ? (
+          <Section title="Platformos naudojimo statistika">
+            <p>
+              KU STEAM savo sistemoje skaičiuoja puslapių peržiūras pagal puslapio kategoriją, kalbą,
+              bendrą ekrano dydžio ir apsilankymo šaltinio kategoriją. Nenaudojame analitikos slapukų,
+              nuolatinio lankytojo numerio ar ekrano veiksmų įrašymo. Prisijungimo kodai, tikslūs puslapių
+              adresai, vardai ir atsakymų tekstai į šią statistiką nepatenka. Atsižvelgiame į naršyklės
+              įjungtus „Do Not Track“ ir „Global Privacy Control“ pasirinkimus.
+            </p>
+            <p>
+              Superadministratorius KU STEAM aplinkoje taip pat mato apibendrintus veiklų, komandų,
+              užduočių bandymų, refleksijų, DI naudojimo ir administravimo veiksmų skaičius.
+              Puslapių peržiūros neparodo unikalių žmonių skaičiaus ar mokymosi rezultatų.
+              Atskiroms išorinėms analitikos paslaugoms šių duomenų neperduodame.
+            </p>
+          </Section>
+        ) : null}
 
         <Section title="Kodėl ir kokiu pagrindu">
           <p>

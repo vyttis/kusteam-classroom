@@ -1568,6 +1568,47 @@ Vykdė Vytis per SQL Editor iškart po `20261123120000`, tikrino Claude Code.
 - **Neatlikta:** `teams_with_gap` po taikymo dar kartą neskaičiuotas (prieš
   taikymą 0).
 
+## 2026-12-06: bendra KU STEAM analitika, parengta peržiūrai
+
+**Produkcijoje netaikyta šiame pakeitime.** Kanoninis failas
+`supabase/migrations/20261206150000_team_first_party_analytics.sql`, grąžinimas
+`supabase/rollback/20261206150000_team_first_party_analytics.sql`. Peržiūros
+kopijos, sintetinių duomenų testai, kontrolinės sumos, taikymo ir grąžinimo
+tvarka: `supabase/proposals/team-first-party-analytics/README.md`.
+
+Pagrindas: Vytis 2026-12-06 paprašė bendros nuosavos platformų analitikos be
+išorinių analitikos paslaugų. CLASSROOM yra bendros su TEAM duomenų bazės
+kanoninių migracijų vieta; TEAM saugo identišką vietinių testų kopiją.
+
+Pridedamos šešios atskiros `team_analytics_*` lentelės ir keturios tik
+`service_role` pasiekiamos funkcijos. Visur įjungtas RLS, `anon`,
+`authenticated` ir `PUBLIC` teisės atimtos. Funkcijos vykdomos kviečiančiojo
+teisėmis su tuščiu `search_path`. Eksportui papildomai tikrinamas aktyvus
+TEAM `superadmin`; CLASSROOM `super_admin` savaime šios teisės nesuteikia.
+Veiklų, komandų, atsakymų, esamų paskyrų ir jų teisių migracija nekeičia.
+
+Įvykių dubliavimas tikrinamas pagal produkto ir įvykio ID porą, peržiūros
+sumuojamos valandomis. Nėra lankytojų, IP adresų, URL, užduočių atsakymų ar
+DI užklausų teksto stulpelių. Eksporto ir saugumo įrašuose gali būti
+administratoriaus ID, tai atskiras prieigos auditas.
+
+Saugojimo funkcija šalina senesnius nei 90 dienų pirminius analitikos
+įvykius, 730 dienų valandines sumas, 365 dienų eksportus ir jų saugumo
+įrašus bei dviejų dienų ribojimo langus. Pati migracija planuoklio
+neįjungia; iki jo sukonfigūravimo negalima teigti, kad šalinimas vyksta
+automatiškai. Duomenų rinkimą atskirai įjungia programų konfigūracija.
+
+Grąžinimas ištrina tik naują analitikos schemą ir jos sukauptus duomenis.
+Pirma išjungti rašymą ir išsaugoti reikalingą analitikos kopiją. Šią
+migraciją grąžinti prieš TEAM-001. Esama TEAM-001 grąžinimo patikra,
+neleidžianti palikti priklausomų TEAM lentelių, nesusilpninta.
+
+Atnaujinti Postgres 17 atspaudai `supabase/tests/schema-fingerprint.expected`
+ir `supabase/proposals/team-006-sso/fingerprint-after.expected`. Testų eiga
+apima naujos schemos teises, įvykių dubliavimo ir ribojimo taisykles,
+datos intervalo ribas ir vasaros laiką, eksporto teises, įrašo ir audito
+vientisumą, saugojimo terminus, grąžinimą ir pakartotinį taikymą.
+
 ## Konvencija toliau
 
 Naujas migracijas kurti tik per CLI, kad versijos būtų unikalios ir

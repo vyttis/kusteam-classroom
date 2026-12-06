@@ -550,6 +550,18 @@ BEGIN
   WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relrowsecurity
     AND c.relname NOT IN ('profiles', 'team_members', 'team_activity_grants', 'team_tokens',
                           'team_sso_codes', 'team_sso_sessions', 'team_sessions')
+    -- Analytics is server-only, so there is no authenticated staff read to
+    -- restrict. This exception disappears if any client table/column grant
+    -- is introduced, including an inherited PUBLIC grant.
+    AND NOT (
+      c.relname IN ('team_analytics_web_events', 'team_analytics_hourly',
+        'team_analytics_source_state', 'team_analytics_rate_windows',
+        'team_analytics_exports', 'team_analytics_security_events')
+      AND NOT has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+      AND NOT has_table_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+      AND NOT has_any_column_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+      AND NOT has_any_column_privilege('authenticated', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+    )
     AND NOT EXISTS (
       SELECT 1 FROM pg_policy p
       WHERE p.polrelid = c.oid AND p.polname = 'TEAM staff only through an active TEAM sign-in'

@@ -3,6 +3,9 @@ import localFont from "next/font/local"
 import "./globals.css"
 import { Toaster } from "@/components/ui/toaster"
 import { MotionProvider } from "@/components/shared/motion-provider"
+import { AnalyticsPageview } from "@/components/shared/analytics-pageview"
+import { analyticsConfig } from "@/lib/analytics/config"
+import { Suspense } from "react"
 
 // Metropolis is the STEAM LT Klaipėda typeface: Regular for text, Bold for
 // headings, SemiBold only for interface labels. It is not on Google Fonts,
@@ -84,6 +87,9 @@ export default function RootLayout({
           {children}
         </MotionProvider>
         <Toaster />
+        <Suspense fallback={null}>
+          <AnalyticsPageview enabled={analyticsConfig().trafficEnabled} />
+        </Suspense>
       </body>
     </html>
   )

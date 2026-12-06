@@ -92,6 +92,12 @@ KU STEAM centro darbuotojai prisijungia tik prie KU STEAM TEAM (`komanda.kusteam
 
 Vietiniam ar CI testui su TEAM ant `127.0.0.1`: `TEAM_SSO_ENABLED=1`, `TEAM_SSO_URL=http://127.0.0.1:<TEAM prievadas>`, Supabase kintamieji tam pačiam vietiniam projektui. TEAM pusėje CLASSROOM registruojamas `TEAM_SSO_DEV_CLIENTS` (sutarties 2 skyrius).
 
+## Bendra KU STEAM analitika
+
+Superadministratoriaus navigacijoje „Bendra analitika“ veda į KU STEAM TEAM analitikos skydelį. Integracija teikia apibendrintus veiklų rodiklius per atskiru HMAC raktu apsaugotą serverio maršrutą; įjungta produkcijoje taip pat skaičiuoja puslapių kategorijų peržiūras savo sistemoje. Išorinių analitikos paslaugų ir SDK nėra. Pagal nutylėjimą rinkimas išjungtas.
+
+Konfigūracija, rodiklių formulės, duomenų ribotumas, saugumo patikros ir diegimo tvarka: [`docs/FIRST-PARTY-ANALYTICS.md`](docs/FIRST-PARTY-ANALYTICS.md). Prieigą prie bendro skydelio atskirai tikrina TEAM; CLASSROOM rolė naujų teisių nesuteikia.
+
 ## Svarbiausi principai
 
 1. Atsakymai tikrinami serveryje (`/api/submissions`), niekada kliente.
