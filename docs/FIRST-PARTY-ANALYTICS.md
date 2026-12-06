@@ -1,6 +1,6 @@
 # CLASSROOM first-party analytics
 
-Status: implementation prepared for review on 2026-12-06. No production configuration or database changes have been applied by this change.
+Status: code merged and deployed with collection off (2026-12-06); database migration applied to production on 2026-12-06 (see `docs/migration-history.md`). No analytics keys or flags are configured, so no data is collected yet.
 
 CLASSROOM contributes numeric activity aggregates to the KU STEAM TEAM analytics hub and, when explicitly enabled in production, sends bounded page-view categories through its own server. It introduces no analytics SDK, dependency, cookie, storage identifier or external analytics provider. The hub is `https://komanda.kusteam.app/analitika?product=classroom`.
 
