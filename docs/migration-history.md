@@ -1568,9 +1568,9 @@ Vykdė Vytis per SQL Editor iškart po `20261123120000`, tikrino Claude Code.
 - **Neatlikta:** `teams_with_gap` po taikymo dar kartą neskaičiuotas (prieš
   taikymą 0).
 
-## 2026-12-06: bendra KU STEAM analitika, parengta peržiūrai
+## 2026-12-06: bendra KU STEAM analitika (taikyta produkcijoje 2026-12-06)
 
-**Produkcijoje netaikyta šiame pakeitime.** Kanoninis failas
+**Taikyta produkcijoje 2026-12-06, žr. „Taikyta produkcijoje“ žemiau.** Kanoninis failas
 `supabase/migrations/20261206150000_team_first_party_analytics.sql`, grąžinimas
 `supabase/rollback/20261206150000_team_first_party_analytics.sql`. Peržiūros
 kopijos, sintetinių duomenų testai, kontrolinės sumos, taikymo ir grąžinimo
@@ -1608,6 +1608,45 @@ ir `supabase/proposals/team-006-sso/fingerprint-after.expected`. Testų eiga
 apima naujos schemos teises, įvykių dubliavimo ir ribojimo taisykles,
 datos intervalo ribas ir vasaros laiką, eksporto teises, įrašo ir audito
 vientisumą, saugojimo terminus, grąžinimą ir pakartotinį taikymą.
+
+### Taikyta produkcijoje 2026-12-06
+
+Vyčio leidimas. Kodas sujungtas atskirai ir anksčiau (#161, `1669983`), sujungimas
+migracijos netaikė. Taikė Vytis per Supabase SQL Editor projekte `menmndjyfeuwfweubwnl`
+(CTF Builder), vieną kartą, visas failas. Claude Code produkcijos DB nekeitė, įrašą
+sudarė iš Vyčio pateiktų rezultatų ir patikrino failo kontrolinę sumą.
+
+| Žingsnis | Laikas (UTC) | Rezultatas |
+| --- | --- | --- |
+| Atsarginė kopija | 2026-12-05 23:49:12 | suplanuota kasdienė kopija, atkūrimas galimas |
+| Veiklų patikra (tik skaitymas) | 16:21:15 | `games`: 15 `draft`, 19 `finished`, kitų būsenų 0 |
+| Patikra prieš taikymą | 16:37:42 | ne juodraščio ir ne baigtų veiklų 0, `team_analytics_*` lentelių 0 |
+| `20261206150000_team_first_party_analytics.sql` | ~16:38 | `Success`; SHA-256 `4628cd04945ffbf48226a4399860b8b250bc99f02fd3b1d8c861bf469eb17bc1`, sutampa su `main` failu ir `supabase/proposals/team-first-party-analytics/up.sql` |
+| Patikra po taikymo (tik skaitymas) | 16:38:57 | 6 naujos lentelės su RLS ir laukiamomis teisėmis; 4 funkcijos `SECURITY INVOKER` su laukiamomis `EXECUTE` teisėmis; veiklų tiek pat (34); analitikos įvykių 0 |
+
+Būsena po taikymo:
+
+- Duomenų rinkimas neįjungtas: nė viename projekte nėra analitikos jungiklių ir raktų,
+  TEAM `ingest` grąžina 503. Duomenys nerenkami ir šis įrašas to neteigia.
+- `supabase_migrations.schema_migrations` neatnaujinta, kaip ir ankstesnių rankinių
+  migracijų („Sutvarkymo procedūra“).
+- Saugojimo planuoklis (TEAM `/api/cron/analytics-retention`, 01:00 UTC) užregistruotas,
+  bet neveikia, kol TEAM nenustatytas `CRON_SECRET` ir `TEAM_ANALYTICS_MAINTENANCE_ENABLED`.
+
+Grąžinimas, jei reikėtų:
+
+1. Pirma išjungti rinkimą: TEAM `TEAM_ANALYTICS_ENABLED` ir produktų `*_ANALYTICS_ENABLED`
+   pašalinti arba nustatyti `false`, perdiegti.
+2. Jei reikia, išsaugoti `team_analytics_exports` ir valandines sumas.
+3. SQL Editor, visas failas: `supabase/rollback/20261206150000_team_first_party_analytics.sql`
+   (SHA-256 `bee0765339518f048d2dc6b203a3c8f132286af2ba6a1631c69d7aad67c063e2`). Ištrina
+   tik šešias analitikos lenteles ir keturias funkcijas su jų duomenimis; veiklų, komandų,
+   paskyrų ir TEAM-001/TEAM-006 nekeičia.
+4. Patikra: `select count(*) from pg_tables where schemaname='public' and tablename like 'team_analytics_%';` grąžina 0.
+
+Kodo grąžinimas atskiras: Vercel Instant Rollback į `dpl_Gn4vDkWkbrMs7NVUtPdQwUzTbzp6`
+(CLASSROOM) ir `dpl_Gmkd3yqjwFxmkgMTyuASPYxLEpvc` (TEAM). Kodas be lentelių veikia, nes
+jungikliai išjungti.
 
 ## Konvencija toliau
 

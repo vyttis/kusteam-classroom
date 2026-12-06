@@ -1,6 +1,6 @@
 # First-party KU STEAM analytics storage
 
-Status: prepared for review on 2026-12-06. Not applied to production by this change.
+Status: applied to production on 2026-12-06 (SQL Editor, once, by Vytis; SHA-256 matched). Collection is not enabled. Record and rollback: `docs/migration-history.md`.
 
 CLASSROOM owns the canonical migration because TEAM shares its Supabase project. TEAM must keep a byte-identical copy for its local tests. The application/source integration is documented in `docs/FIRST-PARTY-ANALYTICS.md`.
 
