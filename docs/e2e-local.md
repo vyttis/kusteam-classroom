@@ -12,14 +12,14 @@ Kiekvienas žingsnis tikrina tai, ką mato žmogus ekrane, o kur reikia, ir API 
 2. Sukuria veiklą su 30 min. laiko limitu. Juodraščio dalyviai dar negali atidaryti.
 3. Prideda tris užduotis: tekstinę redaktoriuje (su užuomina ir kitu priimamu atsakymu), skaičiaus ir pasirinkimo per tą patį API, kurį naudoja redaktorius.
 4. Pradeda veiklą.
-5. Trys komandos (viena su iPhone profiliu) atsidaro `/play/<kodas>`, susikuria komandas ir paspaudžia „Pradėti“. Užimtas komandos vardas atmetamas. Vedėjo valdymo centre atsiranda visos trys komandos.
+5. Dvi komandos (viena su iPhone profiliu) per `/prisijungti` pataiso netinkamą kodą tame pačiame lange. Trečia atidaro tiesioginį QR adresą `/play/<kodas>`. Visos susikuria komandas ir paspaudžia „Pradėti“. Užimtas komandos vardas atmetamas. Vedėjo valdymo centre atsiranda visos trys komandos.
 6. Neteisingas atsakymas atmetamas. Teisingi atsakymai vertinami: tekstas be didžiųjų raidžių, kitas priimamas atsakymas, skaičius su dešimtainiu kableliu, pasirinkimas.
 7. Du vienu metu išsiųsti teisingi tos pačios užduoties atsakymai įskaitomi vieną kartą.
 8. Atidaryta užuomina parodoma, o užduotis po jos duoda mažiau taškų.
 9. Rezultatų lentelė rodo komandas teisinga tvarka.
 10. Vedėjas pristabdo veiklą (dalyvis mato pauzę, atsakymas nepriimamas), tęsia, pratęsia laiką (dalyvio laikmatis pailgėja), išsiunčia pranešimą (dalyvis jį mato) ir prideda užduotį (dalyviai ją gauna, baigusi komanda grąžinama prie užduočių).
-11. Dalyvis perkrauna puslapį ir lieka savo komandoje su tais pačiais taškais ir laiku.
-12. Vedėjas baigia veiklą. Atsakymas ir naujos komandos kūrimas nebepriimami.
+11. Dalyvis perkrauna puslapį ir lieka savo komandoje su tais pačiais taškais ir laiku. Telefonu rankiniu būdu prisijungusi komanda taip pat gali grįžti į tą pačią veiklą per kodo formą.
+12. Vedėjas baigia veiklą. Atsakymas ir naujos komandos kūrimas nebepriimami. Naujam dalyviui paaiškinama, kad šis kodas skirtas baigtai veiklai. Kodą pakeisti galima tame pačiame lange.
 13. Dalyvis pateikia refleksiją, antra tos pačios komandos refleksija atmetama.
 14. Analitikos puslapis rodo teisingas sumas (komandos, atsakymai, teisingi atsakymai, kiekvienos komandos eilutė) ir refleksiją.
 15. Rezultatų CSV atsisiunčiamas su BOM, antrašte ir komandų vardais.
