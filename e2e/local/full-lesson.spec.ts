@@ -67,6 +67,7 @@ const TASKS = {
 
 const ANNOUNCEMENT = "Liko dešimt minučių, nepamirškite pasitarti komandoje."
 const REFLECTION = "Kitą kartą atidžiau skaitytume užduočių sąlygas."
+const UNKNOWN_CODE = "000000" // The generator never uses zero.
 
 /** One /api response a participant's browser received (body null: it could not be read). */
 type ApiExchange = { url: string; status: number; body: string | null }
@@ -309,7 +310,28 @@ test("three teams join with the code and start their clock", async ({ browser })
   participants.gama = await newParticipant(browser, "Gama")
 
   for (const p of Object.values(participants)) {
-    await p.page.goto(`/play/${gameCode}`)
+    if (p.team === "Gama") {
+      // The published QR's URL opens the same activity directly.
+      await p.page.goto(`/play/${gameCode}`)
+    } else {
+      await p.page.goto("/prisijungti")
+      const codeInput = p.page.getByRole("textbox", { name: "Veiklos kodas" })
+      await codeInput.fill("AB2")
+      await codeInput.press("Enter")
+      await expect(p.page.locator("form").getByRole("alert")).toHaveText(/Įveskite 6 ženklų kodą/)
+      await codeInput.fill(UNKNOWN_CODE)
+      await codeInput.press("Tab")
+      const continueButton = p.page.getByRole("button", { name: "Tęsti", exact: true })
+      await expect(continueButton).toBeFocused()
+      await continueButton.press("Enter")
+      await expect(p.page.locator("form").getByRole("alert")).toHaveText(/Veikla nerasta/)
+      await expect(p.page).toHaveURL(/\/prisijungti$/)
+      await expect(codeInput).toBeFocused()
+      await expect(codeInput).toHaveValue(UNKNOWN_CODE)
+      await codeInput.fill(gameCode.toLowerCase())
+      await codeInput.press("Enter")
+    }
+    await expect(p.page).toHaveURL(new RegExp(`/play/${gameCode}$`))
     await expect(p.page.getByText(ACTIVITY.title)).toBeVisible()
     await expect(p.page.getByText(gameCode)).toBeVisible()
 
@@ -591,6 +613,24 @@ test("a team that reloads the page is still in the activity", async () => {
   expect(stored).toContain(sessionToken)
 })
 
+test("the phone that joined manually resumes its progress after reload and re-entry", async () => {
+  const { page, sessionToken } = participants.beta
+
+  await page.reload()
+  await expect(page.getByText("Komanda: Beta")).toBeVisible()
+  await expect(headerPoints(page, 150)).toBeVisible()
+
+  await page.goto("/prisijungti")
+  const codeInput = page.getByRole("textbox", { name: "Veiklos kodas" })
+  await codeInput.fill(gameCode)
+  await codeInput.press("Enter")
+  await expect(page).toHaveURL(new RegExp(`/play/${gameCode}/play$`))
+  await expect(page.getByText("Komanda: Beta")).toBeVisible()
+  await expect(headerPoints(page, 150)).toBeVisible()
+  const stored = await page.evaluate((code) => localStorage.getItem(`ctf_session_${code}`) ?? "", gameCode)
+  expect(stored).toContain(sessionToken)
+})
+
 test("the facilitator finishes the activity and answers are refused", async () => {
   const { page, sessionToken } = participants.gama
 
@@ -619,6 +659,26 @@ test("the facilitator finishes the activity and answers are refused", async () =
   // Nobody joins a finished activity either.
   const late = await postFromBrowser(page, "/api/teams", { game_code: gameCode, team_name: "Per vėlai" })
   expect(late.status).toBe(404)
+})
+
+test("the ended code stays in the editable form for a new participant", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["iPhone 13"], baseURL: BASE_URL })
+  try {
+    const page = await context.newPage()
+    await page.goto("/prisijungti")
+    const codeInput = page.getByRole("textbox", { name: "Veiklos kodas" })
+    await codeInput.fill(gameCode)
+    await codeInput.press("Enter")
+    await expect(page.locator("form").getByRole("alert")).toHaveText(/Ši veikla jau baigta/)
+    await expect(page).toHaveURL(/\/prisijungti$/)
+    await expect(codeInput).toHaveValue(gameCode)
+    await expect(codeInput).toBeFocused()
+    await codeInput.fill(UNKNOWN_CODE)
+    await codeInput.press("Enter")
+    await expect(page.locator("form").getByRole("alert")).toHaveText(/Veikla nerasta/)
+  } finally {
+    await context.close()
+  }
 })
 
 test("a team submits its reflection", async () => {
@@ -688,6 +748,14 @@ test("the results export is a CSV with a BOM and the team names", async () => {
   expect(lines[1]).toMatch(/^"1";"Alfa";"220";"4 \/ 4";"5";"0";/)
   expect(lines[2]).toMatch(/^"2";"Beta";"150";"2 \/ 4";"2";"0";/)
   expect(lines[3]).toMatch(/^"3";"Gama";"80";"1 \/ 4";"1";"1";/)
+})
+
+test("the school teacher still opens their own completed activity", async () => {
+  await teacher.getByRole("link", { name: "Mano veiklos, pradžia" }).click()
+  await expect(teacher).toHaveURL(/\/dashboard$/)
+  await teacher.getByRole("link", { name: ACTIVITY.title, exact: true }).click()
+  await expect(teacher).toHaveURL(new RegExp(`/games/${gameId}$`))
+  await expect(teacher.getByRole("heading", { name: ACTIVITY.title, exact: true })).toBeVisible()
 })
 
 test("no participant response carried an answer hash, a hidden hint or another team's token", async () => {

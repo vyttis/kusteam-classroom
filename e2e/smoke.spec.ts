@@ -18,10 +18,12 @@ test.describe("canonical host", () => {
   test("participants enter a code at /prisijungti", async ({ page }) => {
     await page.goto(`${CLASSROOM}/prisijungti`)
     await expect(page.getByRole("heading", { name: "Prisijunkite prie veiklos" })).toBeVisible()
-    await page.getByPlaceholder("KODAS").fill("ZZZZZZ")
-    await page.getByPlaceholder("KODAS").press("Enter")
-    await expect(page).toHaveURL(/\/play\/ZZZZZZ$/)
-    await expect(page.getByText("Veikla nerasta")).toBeVisible()
+    const code = page.getByRole("textbox", { name: "Veiklos kodas" })
+    await code.fill("000000") // The code generator never uses zero.
+    await code.press("Enter")
+    await expect(page).toHaveURL(/\/prisijungti$/)
+    await expect(page.locator("form").getByRole("alert")).toHaveText(/Veikla nerasta/)
+    await expect(code).toBeFocused()
   })
 
   test("the old /play entry lands on /prisijungti", async ({ page }) => {
