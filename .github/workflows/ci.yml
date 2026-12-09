@@ -15,6 +15,8 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
+      # Production dependencies only; high and critical advisories fail CI.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test

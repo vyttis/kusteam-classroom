@@ -1,0 +1,45 @@
+/*
+ * KU STEAM shared brand tokens, version 1 (2026-12-09).
+ * Source of truth: vyttis/kusteam-ai-lab brand/steam-tokens.css.
+ * Every product keeps an identical copy at brand/steam-tokens.css and maps
+ * its own theme variables to these. Do not edit a copy: change the source
+ * and copy it to every repository (docs/DESIGN-SYSTEM.md, "Bendras apvalkalas").
+ * Colours: STEAM LT Klaipeda brandbook. Text is only black, white or navy.
+ */
+:root {
+  --steam-navy: #003b4e;
+  --steam-navy-deep: #002a38;
+  --steam-pink: #ff306d;
+  --steam-blue: #008cb5;
+  --steam-green: #00d99b;
+  --steam-yellow: #ffce4e;
+  --steam-black: #000000;
+  --steam-white: #ffffff;
+  --steam-mist: #eef4f5;
+  --steam-line: #c9d8dc;
+
+  /* Activity ray colours (DESIGN-SYSTEM.md, "Sąsaja"). */
+  --steam-ray-classroom: var(--steam-green);
+  --steam-ray-water-lab: var(--steam-blue);
+  --steam-ray-ai-vault: var(--steam-pink);
+  --steam-ray-music-lab: var(--steam-yellow);
+  --steam-ray-team: var(--steam-navy);
+
+  /* Buttons: navy pill on light, yellow pill on dark, green only for success. */
+  --steam-action: var(--steam-navy);
+  --steam-action-ink: var(--steam-white);
+  --steam-action-on-dark: var(--steam-yellow);
+  --steam-action-on-dark-ink: var(--steam-black);
+  --steam-success: var(--steam-green);
+
+  --steam-radius-pill: 999px;
+  --steam-radius-card: 16px;
+  --steam-radius-field: 12px;
+  --steam-control-min: 44px;
+  --steam-control-primary: 48px;
+
+  --steam-focus: 3px solid var(--steam-blue);
+  --steam-focus-offset: 3px;
+
+  --steam-font: "Metropolis", var(--font-metropolis, "Metropolis"), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
