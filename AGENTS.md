@@ -1,6 +1,6 @@
 # KU STEAM CLASSROOM (`vyttis/kusteam-classroom`, CLS)
 
-Interaktyvių pamokų platforma: vedėjai kuria ir veda komandines veiklas, dalyviai prisijungia su kodu ar QR kodu. Oficialus adresas `https://pamokos.kusteam.app`: vedėjui `/vedejui`, dalyviui `/prisijungti` ir `/play/<kodas>`. Seni `app.*` ir `play.*` adresai toliau veikia (`lib/hosts.ts`). Vercel projektas `ctf-builder`, Supabase `menmndjyfeuwfweubwnl`, DI Anthropic. Atsako Claude Code, tvirtina Vytis Radvila.
+Interaktyvių pamokų platforma: vedėjai kuria ir veda komandines veiklas, dalyviai prisijungia su kodu ar QR kodu. Oficialus adresas `https://pamokos.kusteam.app`: vedėjui `/vedejui`, dalyviui `/prisijungti` ir `/play/<kodas>`. Seni `app.*` ir `play.*` adresai toliau veikia (`lib/hosts.ts`). Vercel projektas `ctf-builder`, Supabase `menmndjyfeuwfweubwnl`, DI Anthropic. Atsako Claude Code, tvirtina Vytis Radvila. Nuo 2026-12-09 Claude Code vysto visas septynias KU STEAM repozitorijas (`kusteam-ai-lab/docs/ECOSYSTEM.md`, „Atsakomybės“); Codex ir kiti agentai jose nebedirba.
 
 ## Sesijos pradžioje
 

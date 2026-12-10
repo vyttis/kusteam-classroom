@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      next-runtime:
+        patterns: [next, eslint-config-next, sharp]
+      development:
+        dependency-type: development
+    ignore:
+      # typescript-eslint (used by eslint-config-next) does not support
+      # TypeScript 7 yet (OPS-005). Lift this once it does.
+      - dependency-name: typescript
+        versions: [">=7"]
